@@ -1,0 +1,39 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+C='\033[36m'
+P='\033[35m'
+G='\033[32m'
+R='\033[0m'
+
+echo -e "${C}======================================"
+echo "          LEO-HACKS HELP"
+echo -e "======================================${R}"
+echo ""
+echo -e "${P}LEARNING TOOLS${R}"
+echo "leolab          Cybersecurity learning lab"
+echo "leopython       Python beginner learning lab"
+echo "leorun          Python project runner"
+echo ""
+echo -e "${P}SYSTEM TOOLS${R}"
+echo "leodiag         System diagnostics"
+echo "leoauto         Automation centre"
+echo "leotheme        Terminal theme manager"
+echo ""
+echo -e "${P}ENVIRONMENT CONTROL${R}"
+echo "leo-on          Enable LEO-HACKS environment"
+echo "leo-off         Disable LEO-HACKS environment"
+echo "leo-status      Check environment status"
+echo ""
+echo -e "${P}GENERAL COMMANDS${R}"
+echo "leohelp         Display this help menu"
+echo "leo-version     Display installed version"
+echo "leo-check       Check for online updates"
+echo "leo-update      Install available updates"
+echo ""
+echo -e "${G}TIP:${R} Run any command by typing its name."
+echo ""
+echo "======================================"
+echo "         LEO-HACKS TOOLKIT"
+echo "======================================"
+echo "leo-backup      Back up your own folders"
+echo "projectctl      Manage your own projects"

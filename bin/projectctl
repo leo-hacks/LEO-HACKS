@@ -1,0 +1,45 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+PROJECT_DIR="$HOME/LEO-PROJECTS"
+mkdir -p "$PROJECT_DIR"
+
+echo "================================"
+echo "       LEO PROJECT CONTROL"
+echo "================================"
+echo "1. List projects"
+echo "2. Create project"
+echo "3. Open project folder"
+echo "0. Exit"
+read -r -p "PROJECTCTL > " choice
+
+case "$choice" in
+    1)
+        echo "Your projects:"
+        ls -la "$PROJECT_DIR"
+        ;;
+    2)
+        read -r -p "New project name: " name
+        if [[ ! "$name" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+            echo "[ERROR] Use letters, numbers, _ or - only."
+            exit 1
+        fi
+        if [[ -e "$PROJECT_DIR/$name" ]]; then
+            echo "[ERROR] Project already exists."
+            exit 1
+        fi
+        mkdir "$PROJECT_DIR/$name"
+        echo "[SUCCESS] Created: $PROJECT_DIR/$name"
+        ;;
+    3)
+        read -r -p "Project name: " name
+        if [[ ! "$name" =~ ^[a-zA-Z0-9_-]+$ || ! -d "$PROJECT_DIR/$name" ]]; then
+            echo "[ERROR] Project not found."
+            exit 1
+        fi
+        cd "$PROJECT_DIR/$name" || exit 1
+        echo "Project folder: $PWD"
+        echo "Run: cd \"$PWD\""
+        ;;
+    0) exit 0 ;;
+    *) echo "Invalid option." ;;
+esac

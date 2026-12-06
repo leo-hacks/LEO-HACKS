@@ -1,0 +1,105 @@
+#!/data/data/com.termux/files/usr/bin/python
+
+import os
+import sys
+
+def pause():
+    input("\nPress ENTER to return to Python Lab...")
+
+def lesson(title, content):
+    os.system("clear")
+    print("=" * 42)
+    print("       LEO PYTHON LAB V1")
+    print("=" * 42)
+    print("\n" + title + "\n")
+    print(content)
+    pause()
+
+def quiz():
+    questions = [
+        ("Which keyword displays output?", ["a) print", "b) show", "c) display"], "a"),
+        ("Which symbol starts a comment?", ["a) //", "b) #", "c) <!--"], "b"),
+        ("Which data type stores whole numbers?", ["a) int", "b) str", "c) bool"], "a")
+    ]
+    score = 0
+    for i, (q, options, answer) in enumerate(questions, 1):
+        print(f"\n{i}. {q}")
+        for option in options:
+            print(option)
+        choice = input("Answer: ").strip().lower()
+        if choice == answer:
+            score += 1
+    print(f"\nYOUR SCORE: {score} / {len(questions)}")
+    pause()
+
+def main():
+    while True:
+        os.system("clear")
+        print("=" * 42)
+        print("       LEO PYTHON LAB V1")
+        print("=" * 42)
+        print("""
+1. Python Fundamentals
+2. Variables and Data Types
+3. Input and Output
+4. If / Else Conditions
+5. Loops
+6. Functions
+7. Practical Exercise
+8. Knowledge Quiz
+0. Exit
+""")
+        choice = input("LEO-PYTHON > ").strip()
+
+        lessons = {
+            "1": ("PYTHON FUNDAMENTALS",
+                  "Python is a programming language.\n"
+                  "It is used for automation, apps, websites and data.\n\n"
+                  "Example:\nprint('Hello World')"),
+            "2": ("VARIABLES AND DATA TYPES",
+                  "Variables store information.\n\n"
+                  "name = 'Alex'\nage = 18\n"
+                  "height = 1.7\nis_student = True\n\n"
+                  "str = text, int = whole number,\n"
+                  "float = decimal, bool = True or False."),
+            "3": ("INPUT AND OUTPUT",
+                  "print() displays information.\n"
+                  "input() collects information.\n\n"
+                  "Example:\nname = input('Your name: ')\n"
+                  "print('Hello', name)"),
+            "4": ("IF / ELSE CONDITIONS",
+                  "Conditions help programs make decisions.\n\n"
+                  "age = 18\nif age >= 18:\n"
+                  "    print('Adult')\nelse:\n"
+                  "    print('Under 18')"),
+            "5": ("LOOPS",
+                  "Loops repeat instructions.\n\n"
+                  "for number in range(5):\n"
+                  "    print(number)\n\n"
+                  "This prints numbers from 0 to 4."),
+            "6": ("FUNCTIONS",
+                  "Functions are reusable blocks of code.\n\n"
+                  "def greet():\n"
+                  "    print('Welcome to LEO-HACKS')\n\n"
+                  "greet()"),
+            "7": ("PRACTICAL EXERCISE",
+                  "Create a simple greeting program.\n\n"
+                  "name = input('Enter your name: ')\n"
+                  "print('Welcome,', name)\n\n"
+                  "Save it as greeting.py and run:\n"
+                  "python greeting.py")
+        }
+
+        if choice in lessons:
+            lesson(*lessons[choice])
+        elif choice == "8":
+            quiz()
+        elif choice == "0":
+            print("\nLEO PYTHON LAB CLOSED.")
+            break
+        else:
+            print("\nInvalid option.")
+            input("Press ENTER to continue...")
+
+if __name__ == "__main__":
+    main()

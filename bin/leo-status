@@ -1,0 +1,9 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+STATE="$HOME/.leo-hacks-enabled"
+
+if [ -f "$STATE" ] && [ "$(cat "$STATE" 2>/dev/null)" = "1" ]; then
+    echo "LEO-HACKS Environment: ENABLED"
+else
+    echo "LEO-HACKS Environment: DISABLED"
+fi

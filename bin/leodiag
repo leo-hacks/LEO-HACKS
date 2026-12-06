@@ -1,0 +1,66 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+C='\033[36m'
+G='\033[32m'
+Y='\033[33m'
+R='\033[0m'
+
+clear
+echo -e "${C}===================================="
+echo "       LEO-HACKS DIAGNOSTICS"
+echo -e "====================================${R}"
+
+echo ""
+echo -e "${C}DEVICE INFORMATION${R}"
+echo "Model: $(getprop ro.product.model 2>/dev/null)"
+echo "Android: $(getprop ro.build.version.release 2>/dev/null)"
+echo "Architecture: $(uname -m)"
+echo "Shell: ${SHELL:-Unknown}"
+
+echo ""
+echo -e "${C}DEVELOPER TOOLS${R}"
+for t in bash zsh node npm python git curl tar nano; do
+    if command -v "$t" >/dev/null 2>&1; then
+        echo -e "${G}[OK]${R} $t: $(command -v "$t")"
+    else
+        echo -e "${Y}[MISSING]${R} $t"
+    fi
+done
+
+echo ""
+echo -e "${C}STORAGE${R}"
+df -h "$HOME"
+
+echo ""
+echo -e "${C}MEMORY${R}"
+if command -v free >/dev/null 2>&1; then
+    free -h
+else
+    echo "Memory utility unavailable."
+fi
+
+echo ""
+echo -e "${C}NETWORK${R}"
+if command -v curl >/dev/null 2>&1; then
+    if curl -fsS --max-time 5 https://example.com -o /dev/null; then
+        echo -e "${G}[OK] Internet reachable${R}"
+    else
+        echo -e "${Y}[CHECK] Internet unavailable${R}"
+    fi
+else
+    echo "[SKIP] curl is not installed."
+fi
+
+echo ""
+echo -e "${C}LEO-HACKS ENVIRONMENT${R}"
+if [ -f "$HOME/.leo-hacks-enabled" ] &&
+   [ "$(cat "$HOME/.leo-hacks-enabled" 2>/dev/null)" = "1" ]; then
+    echo "Status: ENABLED"
+else
+    echo "Status: DISABLED or not configured"
+fi
+
+echo ""
+echo -e "${C}===================================="
+echo "       DIAGNOSTICS COMPLETE"
+echo -e "====================================${R}"

@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+
+BACKUP_DIR="$HOME/LEO-HACKS-BACKUPS"
+
+mkdir -p "$BACKUP_DIR" || {
+    echo "[ERROR] Cannot create backup directory."
+    exit 1
+}
+
+BACKUP_DIR="$(cd "$BACKUP_DIR" && pwd -P)" || exit 1
+
+echo "================================"
+echo "       LEO BACKUP CENTRE"
+echo "================================"
+echo "1. Back up a folder"
+echo "2. List saved backups"
+echo "0. Exit"
+
+read -r -p "LEO-BACKUP > " choice
+
+case "$choice" in
+    1)
+        read -r -p "Enter folder path: " source
+        source="${source/#\~/$HOME}"
+
+        if [[ ! -d "$source" ]]; then
+            echo "[ERROR] Folder not found."
+            exit 1
+        fi
+
+        source="$(cd "$source" 2>/dev/null && pwd -P)" || {
+            echo "[ERROR] Cannot access folder."
+            exit 1
+        }
+
+        if [[ "$source" == "/" ]]; then
+            echo "[ERROR] Cannot back up the root directory."
+            exit 1
+        fi
+
+        if [[ "$source" == "$BACKUP_DIR" || "$source" == "$BACKUP_DIR/"* || "$BACKUP_DIR" == "$source/"* ]]; then
+            echo "[ERROR] Cannot back up a folder that contains or is inside the backup directory."
+            exit 1
+        fi
+
+        if ! command -v tar >/dev/null 2>&1; then
+            echo "[ERROR] tar is not installed."
+            exit 1
+        fi
+
+        name="$(basename "$source")"
+        timestamp="$(date +%Y%m%d-%H%M%S)"
+        archive="$BACKUP_DIR/${name}-${timestamp}.tar.gz"
+
+        count=1
+        while [[ -e "$archive" ]]; do
+            archive="$BACKUP_DIR/${name}-${timestamp}-${count}.tar.gz"
+            count=$((count + 1))
+        done
+
+        temporary="${archive}.tmp.$$"
+
+        echo "Creating backup..."
+
+        if tar -czf "$temporary" -C "$(dirname "$source")" "$name"; then
+            if mv "$temporary" "$archive"; then
+                echo "[SUCCESS] Backup saved:"
+                echo "$archive"
+            else
+                rm -f "$temporary"
+                echo "[ERROR] Could not save backup."
+                exit 1
+            fi
+        else
+            rm -f "$temporary"
+            echo "[ERROR] Backup failed."
+            exit 1
+        fi
+        ;;
+
+    2)
+        echo "Saved backups:"
+        ls -lh "$BACKUP_DIR"
+        ;;
+
+    0)
+        exit 0
+        ;;
+
+    *)
+        echo "Invalid option."
+        ;;
+esac

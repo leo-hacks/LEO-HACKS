@@ -1,0 +1,13 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+SCRIPT_PATH="$(readlink -f "$0")"
+BASE_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd -P)"
+VERSION_FILE="$BASE_DIR/VERSION"
+
+if [ -f "$VERSION_FILE" ]; then
+    VERSION="$(tr -d '[:space:]' < "$VERSION_FILE")"
+    echo "LEO-HACKS version: $VERSION"
+else
+    echo "Version information unavailable."
+    exit 1
+fi

@@ -1,0 +1,53 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+pause() {
+    echo ""
+    read -r -p "Press ENTER to return to menu..." _
+}
+
+run_tool() {
+    clear
+    if command -v "$1" >/dev/null 2>&1; then
+        command "$1"
+    else
+        echo "[ERROR] $1 is not installed."
+    fi
+    pause
+}
+
+while true; do
+    clear
+    echo "======================================"
+    echo "             LEO-HACKS"
+    echo "          PUBLIC TOOLKIT"
+    echo "======================================"
+    echo "1. Cybersecurity Learning Lab"
+    echo "2. Python Learning Lab"
+    echo "3. Python Project Runner"
+    echo "4. System Diagnostics"
+    echo "5. Automation Centre"
+    echo "6. Terminal Theme Manager"
+    echo "7. Personal Backup Manager"
+    echo "8. Project Manager"
+    echo "9. Help and Commands"
+    echo "10. Toolkit Status"
+    echo "0. Exit"
+    echo "======================================"
+
+    read -r -p "LEO-HACKS > " choice
+
+    case "$choice" in
+        1) run_tool leolab ;;
+        2) run_tool leopython ;;
+        3) run_tool leorun ;;
+        4) run_tool leodiag ;;
+        5) run_tool leoauto ;;
+        6) run_tool leotheme ;;
+        7) run_tool leo-backup ;;
+        8) run_tool projectctl ;;
+        9) run_tool leohelp ;;
+        10) run_tool leo-status ;;
+        0) clear; exit 0 ;;
+        *) echo "Invalid option."; pause ;;
+    esac
+done

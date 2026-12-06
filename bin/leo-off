@@ -1,0 +1,7 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+STATE="$HOME/.leo-hacks-enabled"
+printf '0\n' > "$STATE"
+echo "LEO-HACKS environment disabled."
+echo "Your installed tools and files are untouched."
+echo "Open a new Termux session to use normal startup."

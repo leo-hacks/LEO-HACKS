@@ -1,0 +1,59 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+set -euo pipefail
+
+BASE_DIR="$(cd "$(dirname "$0")/.." && pwd -P)"
+LOCAL_FILE="$BASE_DIR/VERSION"
+REMOTE_URL="https://raw.githubusercontent.com/leo-hacks/LEO-HACKS/main/VERSION"
+
+echo "======================================"
+echo "       LEO-HACKS UPDATE CHECK"
+echo "======================================"
+
+if [ ! -f "$LOCAL_FILE" ]; then
+    echo "[ERROR] Local version file not found."
+    exit 1
+fi
+
+if ! command -v curl >/dev/null 2>&1; then
+    echo "[ERROR] curl is required. Run: pkg install curl"
+    exit 1
+fi
+
+LOCAL_VERSION="$(tr -d '[:space:]' < "$LOCAL_FILE")"
+
+if [[ ! "$LOCAL_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "[ERROR] Local version is invalid."
+    exit 1
+fi
+
+echo "Installed version: $LOCAL_VERSION"
+echo "Checking GitHub..."
+
+if ! REMOTE_VERSION="$(curl -fLsS --connect-timeout 5 --max-time 15 "$REMOTE_URL")"; then
+    echo "[ERROR] Unable to check GitHub."
+    echo "Check your internet connection or repository availability."
+    exit 1
+fi
+
+REMOTE_VERSION="$(printf '%s' "$REMOTE_VERSION" | tr -d '[:space:]')"
+
+if [[ ! "$REMOTE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "[ERROR] GitHub returned an invalid version."
+    exit 1
+fi
+
+echo "Latest published version: $REMOTE_VERSION"
+
+if [ "$LOCAL_VERSION" = "$REMOTE_VERSION" ]; then
+    echo "[SUCCESS] LEO-HACKS is up to date."
+    exit 0
+fi
+
+if [ "$(printf '%s\n%s\n' "$LOCAL_VERSION" "$REMOTE_VERSION" | sort -V | tail -n 1)" = "$REMOTE_VERSION" ]; then
+    echo "[UPDATE] A newer version is available."
+    echo "Review the release, then run: leo-update"
+else
+    echo "[INFO] Your installed version is newer than GitHub."
+    echo "No downgrade will be suggested."
+fi

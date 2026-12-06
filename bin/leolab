@@ -1,0 +1,211 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+C='\033[36m'
+G='\033[32m'
+P='\033[35m'
+Y='\033[33m'
+R='\033[0m'
+
+pause() {
+    echo ""
+    read -r -p "Press ENTER to return to Cyber Lab..."
+}
+
+header() {
+    clear
+    echo -e "${C}======================================"
+    echo "       LEO-HACKS CYBER LAB V1"
+    echo -e "======================================${R}"
+}
+
+linux() {
+    header
+    echo -e "${P}LESSON 1: LINUX FUNDAMENTALS${R}"
+    echo "Linux is an operating system family."
+    echo "Termux provides a Linux-like command environment."
+    echo ""
+    echo "Useful commands:"
+    echo "pwd       - Show current directory"
+    echo "ls        - List files"
+    echo "cd        - Change directory"
+    echo "mkdir     - Create a folder"
+    echo "whoami    - Show current user"
+    echo "uname -a  - Show system information"
+    echo ""
+    echo -e "${G}PRACTICE${R}"
+    pwd
+    ls ~ | head -10
+    whoami
+    pause
+}
+
+networking() {
+    header
+    echo -e "${P}LESSON 2: NETWORKING FUNDAMENTALS${R}"
+    echo "A network connects devices so they can communicate."
+    echo ""
+    echo "IP address: Identifies a device on a network."
+    echo "Router: Connects devices and networks."
+    echo "DNS: Translates domain names into IP addresses."
+    echo "Port: A numbered communication endpoint."
+    echo ""
+    echo -e "${G}PRACTICE: PHONE NETWORK INFORMATION${R}"
+    if command -v ip >/dev/null 2>&1; then
+        ip addr show | head -25
+    else
+        echo "IP command is unavailable."
+    fi
+    pause
+}
+
+dns() {
+    header
+    echo -e "${P}LESSON 3: DNS${R}"
+    echo "DNS means Domain Name System."
+    echo "It helps translate names like example.com"
+    echo "into IP addresses used by computers."
+    echo ""
+    echo -e "${G}SAFE PRACTICE: LOOK UP A PUBLIC TEST DOMAIN${R}"
+    if command -v getent >/dev/null 2>&1; then
+        getent ahosts example.com | head -5
+    elif command -v nslookup >/dev/null 2>&1; then
+        nslookup example.com
+    else
+        echo "No DNS lookup command is currently available."
+    fi
+    pause
+}
+
+http() {
+    header
+    echo -e "${P}LESSON 4: HTTP AND HTTPS${R}"
+    echo "HTTP is a protocol used to transfer web content."
+    echo "HTTPS protects web communication using encryption."
+    echo "A status code describes the result of a request."
+    echo ""
+    echo "Common status codes:"
+    echo "200 - OK"
+    echo "301 - Redirect"
+    echo "403 - Forbidden"
+    echo "404 - Not Found"
+    echo "500 - Server Error"
+    echo ""
+    echo -e "${G}PRACTICE: PUBLIC TEST WEBSITE${R}"
+    if command -v curl >/dev/null 2>&1; then
+        curl -I --max-time 8 https://example.com
+    else
+        echo "Curl is unavailable."
+    fi
+    pause
+}
+
+systeminfo() {
+    header
+    echo -e "${P}LESSON 5: SYSTEM INFORMATION${R}"
+    echo "Device information:"
+    uname -a
+    echo ""
+    echo "Termux storage:"
+    df -h "$HOME"
+    echo ""
+    echo "Available memory information:"
+    if [ -r /proc/meminfo ]; then
+        head -5 /proc/meminfo
+    fi
+    pause
+}
+
+practice() {
+    header
+    echo -e "${P}LESSON 6: SAFE PRACTICAL EXERCISES${R}"
+    echo "Exercise 1: Find your current directory."
+    pwd
+    echo ""
+    echo "Exercise 2: List your home folder."
+    ls ~ | head -10
+    echo ""
+    echo "Exercise 3: Identify your shell."
+    echo "$SHELL"
+    echo ""
+    echo "Exercise 4: Check your internet connection."
+    if command -v curl >/dev/null 2>&1; then
+        curl -Is --max-time 8 https://example.com | head -1
+    fi
+    pause
+}
+
+quiz() {
+    header
+    echo -e "${P}LESSON 7: KNOWLEDGE QUIZ${R}"
+    SCORE=0
+
+    echo "1. What does DNS do?"
+    echo "a) Translates domain names into IP addresses"
+    echo "b) Charges your phone"
+    echo "c) Stores pictures"
+    read -r -p "Answer: " A1
+    [[ "$A1" == "a" || "$A1" == "A" ]] && ((SCORE++))
+
+    echo ""
+    echo "2. Which command lists files?"
+    echo "a) pwd"
+    echo "b) ls"
+    echo "c) whoami"
+    read -r -p "Answer: " A2
+    [[ "$A2" == "b" || "$A2" == "B" ]] && ((SCORE++))
+
+    echo ""
+    echo "3. What does HTTPS provide?"
+    echo "a) Encrypted web communication"
+    echo "b) More phone storage"
+    echo "c) Faster charging"
+    read -r -p "Answer: " A3
+    [[ "$A3" == "a" || "$A3" == "A" ]] && ((SCORE++))
+
+    echo ""
+    echo -e "${G}YOUR SCORE: $SCORE / 3${R}"
+    pause
+}
+
+roadmap() {
+    header
+    echo -e "${P}LESSON 8: YOUR LEARNING ROADMAP${R}"
+    echo "STAGE 1 - Linux basics"
+    echo "STAGE 2 - Networking fundamentals"
+    echo "STAGE 3 - DNS, HTTP and HTTPS"
+    echo "STAGE 4 - Python programming basics"
+    echo "STAGE 5 - Cybersecurity principles"
+    echo "STAGE 6 - Legal, controlled lab practice"
+    echo ""
+    echo "Take your time. Understand each stage"
+    echo "before moving to the next."
+    pause
+}
+
+while true; do
+    header
+    echo "1. Linux Fundamentals"
+    echo "2. Networking Fundamentals"
+    echo "3. DNS Learning"
+    echo "4. HTTP and HTTPS"
+    echo "5. System Information"
+    echo "6. Safe Practical Exercises"
+    echo "7. Knowledge Quiz"
+    echo "8. Learning Roadmap"
+    echo "0. Exit"
+    echo ""
+    read -r -p "LEO-CYBER-LAB > " CHOICE
+
+    case "$CHOICE" in
+        1) linux ;;
+        2) networking ;;
+        3) dns ;;
+        4) http ;;
+        5) systeminfo ;;
+        6) practice ;;
+        7) quiz ;;
+        8) roadmap ;;
+        0) echo "Leaving Cyber Lab. Keep learning safely."; break ;;
+        *) echo "Invalid option."; sleep 1 ;;
+    esac
+done

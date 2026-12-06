@@ -1,0 +1,102 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+set -u
+
+PROJECTS="$HOME/LEO-PYTHON-PROJECTS"
+mkdir -p "$PROJECTS"
+chmod 700 "$PROJECTS"
+
+while true; do
+    clear
+    echo "======================================"
+    echo "       LEO PYTHON RUNNER V1"
+    echo "======================================"
+    echo "1. Create Python file"
+    echo "2. Edit Python file"
+    echo "3. Run Python file"
+    echo "4. List my projects"
+    echo "5. Delete Python file"
+    echo "0. Exit"
+    echo "======================================"
+
+    read -r -p "LEO-RUNNER > " CHOICE
+
+    case "$CHOICE" in
+        1)
+            read -r -p "Enter filename (without .py): " NAME
+            if [[ "$NAME" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+                FILE="$PROJECTS/$NAME.py"
+                if [ -e "$FILE" ]; then
+                    echo "File already exists."
+                else
+                    printf 'print("Hello from LEO Python Runner!")\n' > "$FILE"
+                    chmod 600 "$FILE"
+                    echo "Created: $FILE"
+                fi
+            else
+                echo "Invalid filename."
+            fi
+            read -r -p "Press ENTER..."
+            ;;
+        2)
+            read -r -p "Enter filename (without .py): " NAME
+            if [[ "$NAME" =~ ^[a-zA-Z0-9_-]+$ ]] && [ -f "$PROJECTS/$NAME.py" ]; then
+                if command -v nano >/dev/null 2>&1; then
+                    nano "$PROJECTS/$NAME.py"
+                else
+                    echo "Nano is missing. Install with: pkg install nano"
+                    read -r -p "Press ENTER..."
+                fi
+            else
+                echo "Python file not found."
+                read -r -p "Press ENTER..."
+            fi
+            ;;
+        3)
+            read -r -p "Enter filename (without .py): " NAME
+            if [[ "$NAME" =~ ^[a-zA-Z0-9_-]+$ ]] && [ -f "$PROJECTS/$NAME.py" ]; then
+                if command -v python >/dev/null 2>&1; then
+                    echo ""
+                    echo "Running $NAME.py..."
+                    echo "--------------------------------------"
+                    python "$PROJECTS/$NAME.py"
+                    echo "--------------------------------------"
+                else
+                    echo "Python is missing. Install with: pkg install python"
+                fi
+            else
+                echo "Python file not found."
+            fi
+            read -r -p "Press ENTER to continue..."
+            ;;
+        4)
+            echo ""
+            echo "YOUR PYTHON PROJECTS:"
+            find "$PROJECTS" -maxdepth 1 -type f -name '*.py' -print
+            read -r -p "Press ENTER..."
+            ;;
+        5)
+            read -r -p "Enter filename to delete (without .py): " NAME
+            if [[ "$NAME" =~ ^[a-zA-Z0-9_-]+$ ]] && [ -f "$PROJECTS/$NAME.py" ]; then
+                read -r -p "Type DELETE to confirm: " CONFIRM
+                if [ "$CONFIRM" = "DELETE" ]; then
+                    rm -- "$PROJECTS/$NAME.py"
+                    echo "File deleted."
+                else
+                    echo "Deletion cancelled."
+                fi
+            else
+                echo "Python file not found."
+            fi
+            read -r -p "Press ENTER..."
+            ;;
+        0)
+            echo "LEO PYTHON RUNNER CLOSED."
+            break
+            ;;
+        *)
+            echo "Invalid option."
+            read -r -p "Press ENTER..."
+            ;;
+    esac
+done

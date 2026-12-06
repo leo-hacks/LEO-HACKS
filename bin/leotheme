@@ -1,0 +1,56 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+set -e
+
+THEME_FILE="$HOME/.leo-theme"
+CHOICE="${1:-list}"
+
+case "$CHOICE" in
+    list)
+        echo "================================"
+        echo "       LEO-HACKS THEMES"
+        echo "================================"
+        echo "default - Original"
+        echo "matrix  - Matrix Green"
+        echo "purple  - Cyber Purple"
+        echo "blue    - Neon Blue"
+        exit 0
+        ;;
+    default)
+        THEME="Default"
+        COLORS="CYAN=36 GREEN=32 PURPLE=35 YELLOW=33 WHITE=37"
+        ;;
+    matrix)
+        THEME="Matrix Green"
+        COLORS="CYAN=32 GREEN=92 PURPLE=32 YELLOW=92 WHITE=37"
+        ;;
+    purple)
+        THEME="Cyber Purple"
+        COLORS="CYAN=36 GREEN=35 PURPLE=95 YELLOW=93 WHITE=37"
+        ;;
+    blue)
+        THEME="Neon Blue"
+        COLORS="CYAN=34 GREEN=96 PURPLE=94 YELLOW=36 WHITE=37"
+        ;;
+    *)
+        echo "Unknown theme."
+        echo "Usage: leotheme [default|matrix|purple|blue]"
+        exit 1
+        ;;
+esac
+
+{
+    for item in $COLORS; do
+        name="${item%%=*}"
+        code="${item#*=}"
+        printf "%s='\\033[%sm'\n" "$name" "$code"
+    done
+    echo "RESET='\\033[0m'"
+    printf "LEO_CURRENT_THEME='%s'\n" "$THEME"
+} > "$THEME_FILE"
+
+chmod 600 "$THEME_FILE"
+
+echo "Theme saved: $THEME"
+echo "Theme file: $THEME_FILE"
+echo "Open a new session or reload your theme settings to apply it."

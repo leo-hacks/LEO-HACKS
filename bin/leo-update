@@ -1,0 +1,197 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+set -euo pipefail
+
+REPO="https://codeload.github.com/leo-hacks/LEO-HACKS/tar.gz/refs/heads/main"
+INSTALL_DIR="$HOME/.leo-hacks"
+TEMP_DIR="$(mktemp -d "$HOME/.leo-hacks-update.XXXXXX")"
+NEW_DIR="$TEMP_DIR/new-install"
+
+cleanup() {
+    rm -rf "$TEMP_DIR"
+}
+trap cleanup EXIT
+
+echo "======================================"
+echo "       LEO-HACKS UPDATER"
+echo "======================================"
+
+for cmd in curl tar cp mv; do
+    command -v "$cmd" >/dev/null 2>&1 || {
+        echo "[ERROR] Required command missing: $cmd"
+        exit 1
+    }
+done
+
+echo "[1/5] Downloading package..."
+
+if ! curl -fLsS --connect-timeout 10 --max-time 120 \
+    "$REPO" -o "$TEMP_DIR/package.tar.gz"; then
+    echo "[ERROR] Download failed."
+    exit 1
+fi
+
+echo "[SECURITY] Validating archive paths..."
+
+if ! tar -tzf "$TEMP_DIR/package.tar.gz" > "$TEMP_DIR/archive-list.txt"; then
+    echo "[ERROR] Invalid package archive."
+    exit 1
+fi
+
+while IFS= read -r entry; do
+    case "$entry" in
+        /*|../*|*/../*|*/..|..)
+            echo "[ERROR] Unsafe archive path detected."
+            exit 1
+            ;;
+    esac
+done < "$TEMP_DIR/archive-list.txt"
+
+if ! tar -xzf "$TEMP_DIR/package.tar.gz" -C "$TEMP_DIR"; then
+    echo "[ERROR] Package extraction failed."
+    exit 1
+fi
+
+shopt -s nullglob
+ROOTS=("$TEMP_DIR"/LEO-HACKS-*)
+shopt -u nullglob
+
+if [ "${#ROOTS[@]}" -ne 1 ]; then
+    echo "[ERROR] Unexpected package structure."
+    exit 1
+fi
+
+PACKAGE="${ROOTS[0]}"
+
+if [ ! -f "$PACKAGE/VERSION" ] || [ ! -d "$PACKAGE/bin" ]; then
+    echo "[ERROR] Package files are incomplete."
+    exit 1
+fi
+
+NEW_VERSION="$(tr -d '[:space:]' < "$PACKAGE/VERSION")"
+
+if [[ ! "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "[ERROR] Invalid published version."
+    exit 1
+fi
+
+OLD_VERSION="Not installed"
+
+if [ -f "$INSTALL_DIR/VERSION" ]; then
+    OLD_VERSION="$(tr -d '[:space:]' < "$INSTALL_DIR/VERSION")"
+fi
+
+echo "Installed version: $OLD_VERSION"
+echo "Published version: $NEW_VERSION"
+
+if [ "$OLD_VERSION" = "$NEW_VERSION" ]; then
+    echo "[INFO] Already up to date."
+    exit 0
+fi
+
+echo "[2/5] Preparing update..."
+
+if [ -L "$INSTALL_DIR" ]; then
+    echo "[ERROR] Installation directory is a symlink."
+    exit 1
+fi
+
+mkdir -p "$NEW_DIR"
+
+if [ -d "$INSTALL_DIR" ]; then
+    cp -a "$INSTALL_DIR/." "$NEW_DIR/"
+fi
+
+for folder in bin docs; do
+    if [ -e "$NEW_DIR/$folder" ] && [ ! -d "$NEW_DIR/$folder" ]; then
+        echo "[ERROR] Existing $folder path is not a directory."
+        exit 1
+    fi
+    mkdir -p "$NEW_DIR/$folder"
+done
+
+echo "[3/5] Updating package files..."
+
+install_files() {
+    local source_dir="$1"
+    local destination_dir="$2"
+    local file name target temporary
+
+    for file in "$source_dir"/*; do
+        [ -f "$file" ] || continue
+        [ ! -L "$file" ] || {
+            echo "[ERROR] Unexpected package symlink."
+            return 1
+        }
+
+        name="$(basename "$file")"
+        target="$destination_dir/$name"
+
+        if [ -d "$target" ]; then
+            echo "[ERROR] File conflicts with existing directory: $name"
+            return 1
+        fi
+
+        temporary="$destination_dir/.update-$name-$$"
+        cp "$file" "$temporary"
+
+        if [ "$destination_dir" = "$NEW_DIR/bin" ]; then
+            chmod +x "$temporary"
+        fi
+
+        mv -f "$temporary" "$target"
+    done
+}
+
+install_files "$PACKAGE/bin" "$NEW_DIR/bin"
+
+if [ -d "$PACKAGE/docs" ]; then
+    install_files "$PACKAGE/docs" "$NEW_DIR/docs"
+fi
+
+cp "$PACKAGE/VERSION" "$NEW_DIR/VERSION"
+
+echo "[4/5] Creating backup..."
+
+BACKUP="$HOME/.leo-hacks-backup-$(date +%Y%m%d-%H%M%S)"
+count=1
+
+while [ -e "$BACKUP" ]; do
+    BACKUP="$HOME/.leo-hacks-backup-$(date +%Y%m%d-%H%M%S)-$count"
+    count=$((count + 1))
+done
+
+if [ -d "$INSTALL_DIR" ]; then
+    mv "$INSTALL_DIR" "$BACKUP"
+fi
+
+echo "[5/5] Installing update..."
+
+if ! mv "$NEW_DIR" "$INSTALL_DIR"; then
+    if [ -d "$BACKUP" ]; then
+        mv "$BACKUP" "$INSTALL_DIR"
+    fi
+    echo "[ERROR] Update failed. Previous installation restored."
+    exit 1
+fi
+
+BIN_DIR="${PREFIX:-/data/data/com.termux/files/usr}/bin"
+mkdir -p "$BIN_DIR"
+
+for file in "$INSTALL_DIR"/bin/*; do
+    [ -f "$file" ] || continue
+    name="$(basename "$file")"
+    target="$BIN_DIR/$name"
+
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+        ln -s "$INSTALL_DIR/bin/$name" "$target"
+        echo "[ADDED COMMAND] $name"
+    fi
+done
+
+echo ""
+echo "[SUCCESS] Updated to version $NEW_VERSION"
+echo "Backup: $BACKUP"
+echo "Custom files preserved."
+echo "Shell configuration unchanged."
+echo "Run: leohelp"
