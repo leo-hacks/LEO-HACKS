@@ -1,0 +1,68 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+set -euo pipefail
+
+INSTALL_DIR="$HOME/.leo-hacks"
+BIN_DIR="${PREFIX:-/data/data/com.termux/files/usr}/bin"
+
+echo "======================================"
+echo "       LEO-HACKS UNINSTALLER"
+echo "======================================"
+
+if [ -L "$INSTALL_DIR" ]; then
+    echo "[ERROR] Installation directory is a symlink."
+    exit 1
+fi
+
+if [ ! -d "$INSTALL_DIR/bin" ]; then
+    echo "[ERROR] LEO-HACKS installation not found."
+    exit 1
+fi
+
+echo "This will remove LEO-HACKS command links"
+echo "and move its installed files into a backup."
+echo "Your Termux shell configuration and personal"
+echo "projects will not be intentionally changed."
+echo ""
+
+read -r -p "Are you sure you want to uninstall? (y/N): " ANSWER
+
+case "$ANSWER" in
+    y|Y|yes|YES) ;;
+    *)
+        echo "Uninstallation cancelled."
+        exit 0
+        ;;
+esac
+
+for file in "$INSTALL_DIR"/bin/*; do
+    [ -f "$file" ] || continue
+
+    name="$(basename "$file")"
+    link="$BIN_DIR/$name"
+    expected="$INSTALL_DIR/bin/$name"
+
+    if [ -L "$link" ]; then
+        target="$(readlink "$link")"
+        if [ "$target" = "$expected" ]; then
+            rm -- "$link"
+            echo "[REMOVED LINK] $name"
+        fi
+    fi
+done
+
+BACKUP="$HOME/.leo-hacks-uninstalled-$(date +%Y%m%d-%H%M%S)"
+count=1
+
+while [ -e "$BACKUP" ]; do
+    BACKUP="$HOME/.leo-hacks-uninstalled-$(date +%Y%m%d-%H%M%S)-$count"
+    count=$((count + 1))
+done
+
+mv "$INSTALL_DIR" "$BACKUP"
+
+echo ""
+echo "LEO-HACKS successfully uninstalled."
+echo "Installation backup: $BACKUP"
+echo "Termux remains installed."
+echo "======================================"
