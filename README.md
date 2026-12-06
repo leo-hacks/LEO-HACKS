@@ -39,6 +39,14 @@ Install an available update:
 
     leo-update
 
+## Uninstalling
+
+Run this command in Termux:
+
+    leo-uninstall
+
+Your Termux installation and personal projects will remain.
+
 ## Storage Locations
 
 - Backups: ~/LEO-HACKS-BACKUPS
@@ -71,4 +79,4 @@ https://github.com/leo-hacks/LEO-HACKS
 
 ## Version
 
-Current package version: 1.0.0
+Current package version: 1.0.1
