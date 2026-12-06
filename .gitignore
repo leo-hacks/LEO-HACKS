@@ -1,0 +1,12 @@
+.env
+.env.*
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.before-fix
+*.pyc
+__pycache__/
+node_modules/
+.DS_Store
